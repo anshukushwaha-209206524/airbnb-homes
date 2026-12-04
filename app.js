@@ -4,7 +4,7 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const path = require("path");
 require("dotenv").config();
-
+const multer=require('multer');
 const express = require("express");
 const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
@@ -35,10 +35,9 @@ app.set("view engine", "ejs");
 app.set("views", "views");
 
 // Body parser
-app.use(express.urlencoded({ extended: true }));
+
 
 // Static files
-app.use(express.static(path.join(rootDir, "public")));
 
 // MongoDB session store
 const store = new MongoStore({
@@ -46,7 +45,41 @@ const store = new MongoStore({
   collectionName: "sessions",
   ttl: 24 * 60 * 60
 });
+const randomString=(length)=>{
+  const characters='abcdefghijklmnopqrstuvwxyz';
+  let result='';
+  const charactersLength=characters.length;
+  for (let i = 0; i < length; i++) {
+    result += characters.charAt(Math.floor(Math.random() * charactersLength));
+  }
+  return result;
+}
 
+const storage=multer.diskStorage({
+  destination:(req,file,cb)=>{
+    cb(null,'uploads/');
+  },
+  filename:(req,file,cb)=>{
+    const uni=randomString(10);
+    cb(null,uni+'-'+file.originalname);
+  }
+});
+const fileFilter=(req,file,cb)=>{
+  if(file.mimetype==='image/png'||file.mimetype==='image/jpg'||file.mimetype==='image/jpeg'){
+    cb(null,true);
+  } else {
+    cb(null,false);
+  }
+};
+const multerOptions={
+  storage: storage,
+  fileFilter: fileFilter
+};
+app.use(express.urlencoded());
+app.use(multer(multerOptions).single('photo'));
+app.use(express.static(path.join(rootDir, "public")));
+app.use("/uploads", express.static(path.join(rootDir, "uploads")));
+app.use("/host/uploads", express.static(path.join(rootDir, "uploads")));
 store.on("error", (error) => {
   console.log("Session store error:", error);
 });

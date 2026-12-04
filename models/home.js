@@ -6,7 +6,7 @@ const favourite = require('./favourite');
   price:{type:Number,require:true},
   location:{type:String,require:true},
   rating:{type:Number,required:true},
-  imageUrl:String,
+  photo:String,
   description:String,
  });
  homeSchema.pre('findOneDelete',async function(next){

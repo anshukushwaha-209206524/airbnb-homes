@@ -1,7 +1,10 @@
+const fs = require("fs");
+const rootDir = require("../utils/pathUtil");
 const Home = require("../models/home");
 const Favourite = require("../models/favourite");
 
 exports.getAddHome = (req, res, next) => {
+
   res.render("host/edit-home", {
     pageTitle: "Add Home to airbnb",
     currentPage: "addHome",
@@ -46,14 +49,20 @@ exports.getHostHomes = (req, res, next) => {
 };
 
 exports.postAddHome = (req, res, next) => {
-  const { housename, price, location, rating, imageUrl, description } =
+  const { housename, price, location, rating, description } =
     req.body;
+    console.log(housename, price, location, rating,  description);
+    console.log(req.file);
+    if(!req.file) {
+      return res.status(400).send("No file uploaded.");
+    }
+    const photo = "/uploads/" + req.file.filename; // Get the path of the uploaded file
   const home = new Home({
     housename,
     price,
     location,
     rating,
-    imageUrl,
+    photo,
     description,
   });
   home.save().then(() => {
@@ -64,15 +73,25 @@ exports.postAddHome = (req, res, next) => {
 };
 
 exports.postEditHome = (req, res, next) => {
-  const { id, housename, price, location, rating, imageUrl, description } =
+  const { id, housename, price, location, rating, description } =
     req.body;
+
   Home.findById(id).then((home) => {
     home.housename = housename;
     home.price = price;
     home.location = location;
     home.rating = rating;
-    home.imageUrl = imageUrl;
+   
     home.description = description;
+    if(req.file) {
+      fs.unlink(home.photo, (err) => {
+        if (err) {
+          console.log("Error while deleting old photo:", err);
+        }
+      });
+      home.photo = "/uploads/" + req.file.filename;
+    }  
+    
     home.save().then((result) => {
       console.log("Home updated ", result);
     }).catch(err => {
