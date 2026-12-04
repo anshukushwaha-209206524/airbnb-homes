@@ -19,7 +19,7 @@ const { default: mongoose } = require("mongoose");
 
 const app = express();
 
-const PORT = 2802;
+const PORT = process.env.PORT || 2802;
 
 const DB_USERNAME = process.env.DB_USERNAME;
 const DB_PASSWORD = process.env.DB_PASSWORD;
